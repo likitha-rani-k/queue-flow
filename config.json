@@ -1,0 +1,16 @@
+{
+  "organisation": "City Service Centre",
+  "categories": {
+    "Emergency": 1,
+    "Senior Citizen": 2,
+    "VIP": 3,
+    "Normal": 4
+  },
+  "counters": [
+    {"id": 1, "active": true},
+    {"id": 2, "active": true},
+    {"id": 3, "active": true}
+  ],
+  "max_wait_minutes": 10,
+  "avg_service_minutes": 5
+}
