@@ -22,7 +22,7 @@ class Database:
         self._conn = connection
 
     def connect(self):
-        if self._conn is None or self._conn.closed:
+        if self._conn is None or self._conn.closed or self._conn.broken:
             self._conn = psycopg.connect(self.dsn, autocommit=False, row_factory=dict_row)
         return self._conn
 

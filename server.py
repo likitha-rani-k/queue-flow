@@ -515,11 +515,17 @@ class OPDHandler(BaseHTTPRequestHandler):
         raise ValueError("Unknown staff endpoint: " + path)
 
 
-def run_server(host="0.0.0.0", port=8000):
+def run_server(host="0.0.0.0", port=None):
+    if port is None:
+        raw_port = os.environ.get("PORT", "8000").strip()
+        if raw_port == "" or not raw_port.isdigit():
+            raise ValueError("PORT environment variable must be a positive whole number.")
+        port = int(raw_port)
+
     staff_pin = os.environ.get("STAFF_PIN", "").strip()
     if staff_pin == "":
-        print("ERROR: Set STAFF_PIN environment variable before starting QueueFlow.")
-        print('Example (PowerShell): $env:STAFF_PIN = "1234"')
+        print("ERROR: Set STAFF_PIN environment variable before starting QueueFlow.", flush=True)
+        print('Example (PowerShell): $env:STAFF_PIN = "1234"', flush=True)
         sys.exit(1)
 
     config = load_config(CONFIG_PATH)
@@ -528,19 +534,19 @@ def run_server(host="0.0.0.0", port=8000):
     if dsn != "":
         db = Database(dsn)
         db.init_schema(SCHEMA_PATH)
-        print("Connected to PostgreSQL via QUEUEFLOW_DB.")
+        print("Connected to PostgreSQL via QUEUEFLOW_DB.", flush=True)
     else:
-        print("WARNING: QUEUEFLOW_DB not set. Running in-memory only (data resets on restart).")
+        print("WARNING: QUEUEFLOW_DB not set. Running in-memory only (data resets on restart).", flush=True)
 
     system = QueueSystem(config, db=db)
     server = ThreadingHTTPServer((host, port), OPDHandler)
     server.queue_system = system
     server.staff_pin = staff_pin
 
-    print("QueueFlow Hospital OPD running at http://localhost:" + str(port))
-    print("Patient page: http://localhost:" + str(port) + "/patient.html")
-    print("Staff console: http://localhost:" + str(port) + "/staff.html")
-    print("Today's desk check-in code: " + system.desk_code)
+    print("QueueFlow Hospital OPD running at http://" + host + ":" + str(port), flush=True)
+    print("Patient page: /patient.html", flush=True)
+    print("Staff console: /staff.html", flush=True)
+    print("Today's desk check-in code: " + system.desk_code, flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
