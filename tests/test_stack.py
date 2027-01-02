@@ -13,25 +13,25 @@ class TestStack(unittest.TestCase):
 
     def test_lifo_order(self):
         s = Stack()
-        s.push("T101")
-        s.push("T102")
-        s.push("T103")
+        s.push("GM-001")
+        s.push("GM-002")
+        s.push("GM-003")
         self.assertFalse(s.is_empty())
-        self.assertEqual(s.peek(), "T103")
-        self.assertEqual(s.to_array(), ["T103", "T102", "T101"])
-        self.assertEqual(s.pop(), "T103")
-        self.assertEqual(s.pop(), "T102")
-        self.assertEqual(s.pop(), "T101")
+        self.assertEqual(s.peek(), "GM-003")
+        self.assertEqual(s.to_array(), ["GM-003", "GM-002", "GM-001"])
+        self.assertEqual(s.pop(), "GM-003")
+        self.assertEqual(s.pop(), "GM-002")
+        self.assertEqual(s.pop(), "GM-001")
         self.assertTrue(s.is_empty())
         self.assertIsNone(s.pop())
 
     def test_reuse_after_emptying(self):
         s = Stack()
-        s.push("T101")
-        self.assertEqual(s.pop(), "T101")
-        s.push("T102")
-        self.assertEqual(s.peek(), "T102")
-        self.assertEqual(s.pop(), "T102")
+        s.push("GM-001")
+        self.assertEqual(s.pop(), "GM-001")
+        s.push("GM-002")
+        self.assertEqual(s.peek(), "GM-002")
+        self.assertEqual(s.pop(), "GM-002")
         self.assertTrue(s.is_empty())
 
     def test_push_none_raises(self):

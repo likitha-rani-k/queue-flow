@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QueueFlow OPD — Patient Token</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="hospital-name" class="brand-title">Hospital OPD</h1>
+        <p class="brand-sub">Patient Registration &amp; Live Token Status</p>
+      </div>
+      <div class="pill-row">
+        <span id="closing-pill" class="pill">Closes --:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mobile-container">
+    <div id="message-box" class="alert hidden" role="status"></div>
+
+    <div id="emergency-warning" class="alert alert-error hidden">
+      Go to the emergency desk now. Staff will also see this flag on your token.
+    </div>
+
+    <section id="register-view" class="card">
+      <h2 class="card-title">Get an OPD Token</h2>
+      <p class="note">Choose a department. Any available doctor in that department can see you.</p>
+      <form id="register-form" class="stack" style="margin-top: 12px;">
+        <div class="field">
+          <label for="patient-name">Full Name</label>
+          <input id="patient-name" type="text" placeholder="e.g. Asha Verma" required>
+        </div>
+
+        <div class="field">
+          <label for="patient-phone">Phone Number</label>
+          <input id="patient-phone" type="tel" placeholder="e.g. 9876543210" required>
+        </div>
+
+        <div class="field">
+          <label for="department-select">Department</label>
+          <select id="department-select" required></select>
+        </div>
+
+        <label class="check-box">
+          <input id="priority-check" type="checkbox">
+          <span>
+            <strong>Request Priority (Level 3)</strong><br>
+            <span class="note">Age 60+, pregnant, disability, or child under 5. Verified at the desk.</span>
+          </span>
+        </label>
+
+        <div id="priority-reason-wrap" class="field hidden">
+          <label for="priority-reason">Priority Reason</label>
+          <select id="priority-reason"></select>
+        </div>
+
+        <label class="check-box check-box-danger">
+          <input id="emergency-check" type="checkbox">
+          <span>
+            <strong>Emergency warning sign?</strong><br>
+            <span class="note">Chest pain, trouble breathing, heavy bleeding, unconsciousness, or severe injury.</span>
+          </span>
+        </label>
+
+        <button id="register-btn" type="submit" class="btn btn-primary btn-block">Get Token</button>
+      </form>
+    </section>
+
+    <section id="status-view" class="hidden">
+      <div id="called-banner" class="called-banner hidden">
+        <h2>YOU ARE BEING CALLED</h2>
+        <p id="called-doctor-text">Please proceed to the doctor room now.</p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; align-items: center;">
+          <div>
+            <div class="kv-label">Your Token</div>
+            <div id="status-token" class="token-big">--</div>
+          </div>
+          <span id="status-badge" class="badge b-l4">--</span>
+        </div>
+
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">Department</div>
+            <div id="status-dept" class="kv-val">--</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Priority Level</div>
+            <div id="status-level" class="kv-val">--</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">People Ahead</div>
+            <div id="status-ahead" class="kv-val">--</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Estimated Wait</div>
+            <div id="status-eta" class="kv-val">--</div>
+          </div>
+        </div>
+
+        <p id="status-note" class="note"></p>
+        <p id="status-review-note" class="note hidden">You are in the report-review queue after your lab visit.</p>
+        <p id="status-miss-note" class="note hidden"></p>
+
+        <div id="checkin-box" class="stack hidden" style="margin-top: 14px;">
+          <form id="checkin-form" class="row">
+            <div class="field">
+              <label for="desk-code-input">Daily Desk Check-In Code</label>
+              <input id="desk-code-input" type="text" placeholder="Enter code posted at desk" required>
+            </div>
+            <button type="submit" class="btn btn-success">Check In</button>
+          </form>
+        </div>
+
+        <div class="row" style="margin-top: 14px;">
+          <button id="cancel-btn" type="button" class="btn btn-danger hidden">Cancel Token</button>
+          <button id="new-token-btn" type="button" class="btn btn-outline">Register Another Person</button>
+        </div>
+
+        <p class="note" style="margin-top: 10px;">
+          Keep this private link to track your token. It refreshes automatically every 5 seconds.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/patient.js"></script>
+</body>
+</html>
