@@ -1,16 +1,31 @@
 {
-  "organisation": "City Service Centre",
-  "categories": {
-    "Emergency": 1,
-    "Senior Citizen": 2,
-    "VIP": 3,
-    "Normal": 4
-  },
-  "counters": [
-    {"id": 1, "active": true},
-    {"id": 2, "active": true},
-    {"id": 3, "active": true}
+  "hospital_name": "City General Hospital OPD",
+  "departments": [
+    {
+      "code": "GM",
+      "name": "General Medicine",
+      "doctors": 3,
+      "avg_consult_minutes": 6
+    },
+    {
+      "code": "PD",
+      "name": "Paediatrics",
+      "doctors": 2,
+      "avg_consult_minutes": 8
+    },
+    {
+      "code": "OR",
+      "name": "Orthopaedics",
+      "doctors": 2,
+      "avg_consult_minutes": 10
+    }
   ],
-  "max_wait_minutes": 10,
-  "avg_service_minutes": 5
+  "closing_time": "17:00",
+  "aging_minutes": {
+    "priority": 20,
+    "normal": 40
+  },
+  "call_grace_minutes": 3,
+  "duration_window": 10,
+  "eta_cache_seconds": 30
 }

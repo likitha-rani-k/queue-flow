@@ -2,7 +2,7 @@ from data_structures.node import Node
 
 
 class Stack:
-    # LIFO stack using linked nodes so the most recently missed visitor is on top.
+    # LIFO stack using linked nodes so the most recently missed patient is on top.
     def __init__(self):
         self.top = None
         self.count = 0

@@ -4,80 +4,106 @@ from data_structures.hash_table import HashTable
 
 
 class TestHashTable(unittest.TestCase):
-    def test_invalid_size_raises(self):
+    def test_invalid_capacity_raises(self):
         with self.assertRaises(ValueError):
             HashTable(0)
         with self.assertRaises(ValueError):
             HashTable(-5)
 
-    def test_invalid_key_raises(self):
+    def test_invalid_key_and_value_raise(self):
         table = HashTable()
         with self.assertRaises(ValueError):
-            table.insert("T101", "Alice")
+            table.insert("", "Alice")
         with self.assertRaises(ValueError):
-            table.insert(-1, "Alice")
+            table.insert(101, "Alice")
         with self.assertRaises(ValueError):
-            table.insert(True, "Alice")
+            table.insert("GM-001", None)
         with self.assertRaises(ValueError):
-            table.search("T101")
+            table.search("")
         with self.assertRaises(ValueError):
-            table.delete(-3)
+            table.delete(123)
+        with self.assertRaises(ValueError):
+            table.update("GM-001", None)
 
-    def test_insert_none_value_raises(self):
+    def test_insert_search_update_and_contains(self):
         table = HashTable()
-        with self.assertRaises(ValueError):
-            table.insert(101, None)
+        table.insert("GM-001", "Alice")
+        table.insert("PD-001", "Bob")
+        self.assertTrue(table.contains("GM-001"))
+        self.assertFalse(table.contains("OR-001"))
+        self.assertEqual(table.search("GM-001"), "Alice")
+        self.assertEqual(table.search("PD-001"), "Bob")
+        self.assertIsNone(table.search("MISSING"))
 
-    def test_insert_and_search(self):
-        table = HashTable()
-        table.insert(101, "Alice")
-        table.insert(102, "Bob")
-        self.assertEqual(table.search(101), "Alice")
-        self.assertEqual(table.search(102), "Bob")
-
-    def test_missing_token_returns_none(self):
-        table = HashTable()
-        table.insert(101, "Alice")
-        self.assertIsNone(table.search(999))
-        self.assertFalse(table.delete(999))
+        self.assertTrue(table.update("GM-001", "Alice Updated"))
+        self.assertFalse(table.update("MISSING", "Nobody"))
+        self.assertEqual(table.search("GM-001"), "Alice Updated")
 
     def test_duplicate_key_rejected(self):
         table = HashTable()
-        table.insert(101, "Alice")
+        table.insert("GM-001", "Alice")
         with self.assertRaises(ValueError):
-            table.insert(101, "Another Alice")
-        self.assertEqual(table.search(101), "Alice")
+            table.insert("GM-001", "Other Alice")
+        self.assertEqual(table.size(), 1)
+        self.assertEqual(table.search("GM-001"), "Alice")
 
-    def test_collision_101_and_112(self):
+    def test_collision_and_delete_first_middle_last(self):
+        # Capacity 1 ensures all keys collide into bucket 0 when we stop resize by testing delete directly.
+        # Better: find three distinct string keys that share the same bucket with capacity 11.
         table = HashTable(11)
-        table.insert(101, "Alice")
-        table.insert(112, "Bob")
-        # Both 101 and 112 map to bucket 2 because 101 % 11 == 112 % 11 == 2.
-        self.assertEqual(table.search(101), "Alice")
-        self.assertEqual(table.search(112), "Bob")
-        self.assertEqual(table.bucket_items(2), [(101, "Alice"), (112, "Bob")])
+        colliding = []
+        num = 1
+        while len(colliding) < 3:
+            key = "K" + str(num)
+            if table._bucket_index(key) == 0:
+                colliding.append(key)
+            num = num + 1
 
-    def test_delete_first_in_chain(self):
-        table = HashTable(11)
-        table.insert(101, "Alice")
-        table.insert(112, "Bob")
-        table.insert(123, "Cara")
-        self.assertTrue(table.delete(101))
-        self.assertIsNone(table.search(101))
-        self.assertEqual(table.search(112), "Bob")
-        self.assertEqual(table.search(123), "Cara")
-        self.assertEqual(table.bucket_items(2), [(112, "Bob"), (123, "Cara")])
+        table.insert(colliding[0], "First")
+        table.insert(colliding[1], "Middle")
+        table.insert(colliding[2], "Last")
+        self.assertEqual(
+            table.bucket_items(0),
+            [(colliding[0], "First"), (colliding[1], "Middle"), (colliding[2], "Last")],
+        )
 
-    def test_delete_middle_in_chain(self):
+        # Delete middle node.
+        self.assertTrue(table.delete(colliding[1]))
+        self.assertIsNone(table.search(colliding[1]))
+        self.assertEqual(
+            table.bucket_items(0),
+            [(colliding[0], "First"), (colliding[2], "Last")],
+        )
+
+        # Delete first node.
+        self.assertTrue(table.delete(colliding[0]))
+        self.assertEqual(table.bucket_items(0), [(colliding[2], "Last")])
+
+        # Delete last node.
+        self.assertTrue(table.delete(colliding[2]))
+        self.assertEqual(table.bucket_items(0), [])
+        self.assertFalse(table.delete(colliding[2]))
+        self.assertEqual(table.size(), 0)
+
+    def test_resize_when_load_factor_exceeds_075(self):
         table = HashTable(11)
-        table.insert(101, "Alice")
-        table.insert(112, "Bob")
-        table.insert(123, "Cara")
-        self.assertTrue(table.delete(112))
-        self.assertIsNone(table.search(112))
-        self.assertEqual(table.search(101), "Alice")
-        self.assertEqual(table.search(123), "Cara")
-        self.assertEqual(table.bucket_items(2), [(101, "Alice"), (123, "Cara")])
+        i = 1
+        while i <= 8:
+            table.insert("GM-" + str(i).zfill(3), "P" + str(i))
+            i = i + 1
+        # 8 / 11 = 0.727 <= 0.75, so no resize yet.
+        self.assertEqual(table.capacity, 11)
+
+        table.insert("GM-009", "P9")
+        # 9 / 11 = 0.818 > 0.75, so table grows to the next prime >= 22 (which is 23).
+        self.assertEqual(table.capacity, 23)
+        self.assertLessEqual(table.load_factor(), 0.75)
+
+        i = 1
+        while i <= 9:
+            self.assertEqual(table.search("GM-" + str(i).zfill(3)), "P" + str(i))
+            i = i + 1
+        self.assertEqual(len(table.keys_array()), 9)
 
     def test_bucket_items_invalid_index(self):
         table = HashTable(11)

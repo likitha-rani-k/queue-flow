@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QueueFlow OPD — Staff Console</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="staff-hospital-name" class="brand-title">QueueFlow OPD — Staff Console</h1>
+        <p id="staff-date-sub" class="brand-sub">Sign in with your staff PIN to manage queues</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill">Desk Code: <span id="desk-code-pill" class="pill pill-code">------</span></span>
+        <span id="staff-closing-pill" class="pill">Closes --:--</span>
+        <button id="refresh-btn" type="button" class="btn btn-sm btn-outline hidden">Refresh</button>
+        <button id="close-day-btn" type="button" class="btn btn-sm btn-danger hidden">Close Day</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="staff-message" class="alert hidden" role="status"></div>
+
+    <section id="pin-gate" class="card" style="max-width: 420px; margin: 40px auto;">
+      <h2 class="card-title">Staff Access</h2>
+      <p class="note">Enter the server STAFF_PIN to open desk and doctor controls.</p>
+      <form id="pin-form" class="stack" style="margin-top: 12px;">
+        <div class="field">
+          <label for="staff-pin-input">Staff PIN</label>
+          <input id="staff-pin-input" type="password" placeholder="Enter STAFF_PIN" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Unlock Console</button>
+      </form>
+    </section>
+
+    <div id="staff-app" class="hidden">
+      <section id="flagged-section" class="card hidden" style="border-color: #fca5a5;">
+        <h2 class="card-title" style="color: #991b1b;">Emergency Warning Flags (Review Immediately)</h2>
+        <div id="flagged-list" class="queue-strip"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2 class="card-title">Walk-In / Staff Registration</h2>
+          <form id="staff-reg-form" class="stack">
+            <div class="row">
+              <div class="field">
+                <label for="sr-name">Patient Name</label>
+                <input id="sr-name" type="text" required>
+              </div>
+              <div class="field">
+                <label for="sr-phone">Phone</label>
+                <input id="sr-phone" type="tel" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="sr-dept">Department</label>
+                <select id="sr-dept"></select>
+              </div>
+              <div class="field">
+                <label for="sr-level">Priority Level</label>
+                <select id="sr-level">
+                  <option value="1">1 - Emergency (Staff only)</option>
+                  <option value="2">2 - Urgent (Staff only)</option>
+                  <option value="3">3 - Priority</option>
+                  <option value="4" selected>4 - Normal</option>
+                </select>
+              </div>
+            </div>
+            <label class="check-box">
+              <input id="sr-arrived" type="checkbox" checked>
+              <span>Mark as arrived &amp; check in immediately</span>
+            </label>
+            <button type="submit" class="btn btn-primary">Register Patient</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Desk Quick Actions</h2>
+          <div class="stack">
+            <div class="row">
+              <div class="field">
+                <label for="desk-token-input">Token (e.g. GM-001)</label>
+                <input id="desk-token-input" type="text" placeholder="GM-001">
+              </div>
+              <div class="field">
+                <label for="desk-level-select">New Level</label>
+                <select id="desk-level-select">
+                  <option value="1">1 - Emergency</option>
+                  <option value="2">2 - Urgent</option>
+                  <option value="3">3 - Priority</option>
+                  <option value="4">4 - Normal</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <button id="btn-arrived" type="button" class="btn btn-sm btn-success">Mark Arrived</button>
+              <button id="btn-change-level" type="button" class="btn btn-sm btn-warning">Change Level</button>
+              <button id="btn-verify-yes" type="button" class="btn btn-sm btn-primary">Verify Priority</button>
+              <button id="btn-verify-no" type="button" class="btn btn-sm btn-outline">Reject Priority</button>
+              <button id="btn-lab-return" type="button" class="btn btn-sm btn-primary">Return From Lab</button>
+              <button id="btn-rejoin" type="button" class="btn btn-sm btn-outline">Rejoin</button>
+              <button id="btn-cancel" type="button" class="btn btn-sm btn-danger">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="row" style="justify-content: space-between; align-items: center;">
+          <h2 class="card-title" style="margin: 0;">Departments &amp; Doctors</h2>
+          <div id="dept-tabs" class="dept-tabs" style="margin: 0;"></div>
+        </div>
+        <div id="dept-meta" class="note" style="margin: 8px 0 12px;"></div>
+        <div id="doctors-grid" class="doctor-grid"></div>
+        <div class="row" style="margin-top: 12px;">
+          <button id="rejoin-last-btn" type="button" class="btn btn-sm btn-outline">Rejoin Last Missed (This Dept)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Live Waiting Queues</h2>
+        <div id="dept-queues" class="stack"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Waiting to Check In / At Lab / Missed</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Token</th><th>Name</th><th>Dept</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="pending-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/staff.js"></script>
+</body>
+</html>
